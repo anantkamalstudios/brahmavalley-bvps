@@ -2,18 +2,16 @@ import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import HeroSection from '../common/components/HeroSection';
 import { facultyHero } from '../common/data/heroData';
+import { useStaff } from '../../hooks/usePublicData';
 
 const Faculty = () => {
     const ref = useRef(null);
     const isInView = useInView(ref, { once: true, margin: "-60px" });
+    const { data: staff } = useStaff();
 
-    const teachingStaff = [
-        
-    ];
+    const teachingStaff = staff?.filter((s) => s.type === 'TEACHING').map((s) => ({ name: s.name, role: s.designation })) || [];
 
-    const nonTeachingStaff = [
-        
-    ];
+    const nonTeachingStaff = staff?.filter((s) => s.type === 'NON_TEACHING').map((s) => ({ name: s.name, role: s.designation })) || [];
 
     return (
         <div>

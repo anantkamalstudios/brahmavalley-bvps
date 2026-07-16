@@ -6,6 +6,7 @@ import fb from "/social-icons/fb.jpg";
 import insta from "/social-icons/ig.jpg";
 import linkedin from "/social-icons/id.jpg";
 import youtube from "/social-icons/yt.jpg";
+import { useSettings } from "../../hooks/usePublicData";
 
 const socialIcons = [
     { src: whatsapp, alt: "WhatsApp" },
@@ -17,6 +18,18 @@ const socialIcons = [
 ];
 
 const TopBar = () => {
+    const { data: settings } = useSettings();
+    const topBar = settings?.topBar;
+
+    const brochureLabel = topBar?.brochureLabel || "Download E-Brochures";
+    const brochureLink = topBar?.brochureLink || "#";
+    const admissionLabel = topBar?.admissionLabel || "Admission";
+    const admissionLink = topBar?.admissionLink || "/admission/admission-form";
+    const connectLabel = topBar?.connectLabel || "Get Connected";
+    const icons = topBar?.socials?.length
+        ? topBar.socials.map((s, i) => ({ src: s.icon || socialIcons[i]?.src, alt: s.label, url: s.url }))
+        : socialIcons.map((s) => ({ ...s, url: "#" }));
+
     return (
         <div className="w-full bg-[#4B8E3F] text-white text-[13px]">
 
@@ -25,21 +38,21 @@ const TopBar = () => {
                 <ul className="flex items-center gap-6 list-none m-0 p-0">
                     <li>
                         <Link
-                            to="#"
+                            to={brochureLink}
                             target="_blank"
                             className="hover:text-green-200 transition-colors font-medium flex items-center gap-1.5"
                         >
                             <span className="w-1 h-1 rounded-full bg-white inline-block" />
-                            Download E-Brochures
+                            {brochureLabel}
                         </Link>
                     </li>
                     <li>
                         <Link
-                            to="/admission/admission-form"
+                            to={admissionLink}
                             className="hover:text-green-200 transition-colors font-medium flex items-center gap-1.5"
                         >
                             <span className="w-1 h-1 rounded-full bg-white inline-block" />
-                            Admission
+                            {admissionLabel}
                         </Link>
                     </li>
                 </ul>
@@ -47,12 +60,12 @@ const TopBar = () => {
                 <ul className="flex items-center gap-3 list-none m-0 p-0">
                     <li>
                         <span className="font-bold uppercase tracking-wider text-white text-[13px]">
-                            Get Connected
+                            {connectLabel}
                         </span>
                     </li>
-                    {socialIcons.map((item, idx) => (
+                    {icons.map((item, idx) => (
                         <li key={idx}>
-                            <a href="#" target="_blank" rel="noopener noreferrer"
+                            <a href={item.url || "#"} target="_blank" rel="noopener noreferrer"
                                 className="block w-5 h-5 rounded overflow-hidden hover:scale-125 transition-transform">
                                 <img src={item.src} alt={item.alt} className="w-full h-full object-cover" />
                             </a>
@@ -65,24 +78,24 @@ const TopBar = () => {
             <div className="flex md:hidden items-center justify-between px-3 py-1.5 gap-2">
                 {/* Left: two links stacked */}
                 <div className="flex flex-col gap-0.5 text-[11px] font-medium leading-tight">
-                    <Link to="#" target="_blank"
+                    <Link to={brochureLink} target="_blank"
                         className="hover:text-green-200 transition-colors whitespace-nowrap">
-                        Download E-Brochures
+                        {brochureLabel}
                     </Link>
-                    <Link to="/admission/admission-form"
+                    <Link to={admissionLink}
                         className="hover:text-green-200 transition-colors whitespace-nowrap">
-                        Admission
+                        {admissionLabel}
                     </Link>
                 </div>
 
                 {/* Right: GET CONNECTED + icons */}
                 <div className="flex items-center gap-1.5 flex-shrink-0">
                     <span className="font-bold uppercase text-[10px] tracking-wide whitespace-nowrap">
-                        Get Connected
+                        {connectLabel}
                     </span>
                     {/* Show only WhatsApp and 360 on mobile to avoid overflow */}
-                    {socialIcons.slice(0, 2).map((item, idx) => (
-                        <a key={idx} href="#" target="_blank" rel="noopener noreferrer"
+                    {icons.slice(0, 2).map((item, idx) => (
+                        <a key={idx} href={item.url || "#"} target="_blank" rel="noopener noreferrer"
                             className="block w-5 h-5 rounded overflow-hidden flex-shrink-0">
                             <img src={item.src} alt={item.alt} className="w-full h-full object-cover" />
                         </a>

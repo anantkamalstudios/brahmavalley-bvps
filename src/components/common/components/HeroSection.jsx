@@ -1,17 +1,26 @@
-const HeroSection = ({ backgroundImage, title, subtitle, overlay = false }) => {
+import { useHero } from "../../../hooks/usePublicData";
+
+const HeroSection = ({ heroKey, backgroundImage, title, subtitle, overlay = false }) => {
+    const { data: apiHero } = useHero(heroKey);
+
+    const resolvedImage = apiHero?.imageUrl || backgroundImage;
+    const resolvedTitle = apiHero?.title || title;
+    const resolvedSubtitle = apiHero?.subtitle ?? subtitle;
+    const resolvedOverlay = apiHero ? apiHero.overlay : overlay;
+
     return (
         <section
             className="w-full bg-center bg-cover bg-no-repeat flex items-center justify-center relative"
-            style={{ backgroundImage: `url('${backgroundImage}')` }}
+            style={{ backgroundImage: `url('${resolvedImage}')` }}
         >
-            {overlay && <div className="absolute inset-0 bg-black/50"></div>}
+            {resolvedOverlay && <div className="absolute inset-0 bg-black/50"></div>}
 
             <div className="relative text-center px-6 py-32">
                 <h1
                     data-aos="fade-up"
                     className="text-white text-4xl md:text-5xl font-semibold font-heading"
                 >
-                    {title}
+                    {resolvedTitle}
                 </h1>
 
                 <p
@@ -19,7 +28,7 @@ const HeroSection = ({ backgroundImage, title, subtitle, overlay = false }) => {
                     data-aos-delay="200"
                     className="text-white mt-4 text-lg font-heading"
                 >
-                    {subtitle}
+                    {resolvedSubtitle}
                 </p>
             </div>
         </section>

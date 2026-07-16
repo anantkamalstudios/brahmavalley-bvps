@@ -2,10 +2,17 @@ import { useRef } from "react";
 import { motion, useInView } from "framer-motion";
 import HeroSection from '../common/components/HeroSection';
 import { principalDeskHero } from '../common/data/heroData';
+import { useLeadership } from '../../hooks/usePublicData';
 
 const PrincipalDesk = () => {
     const ref = useRef(null);
     const isInView = useInView(ref, { once: true, margin: "-60px" });
+    const { data: desk } = useLeadership('principal');
+    const photo = desk?.photoUrl || "/posters/principal.jpg";
+    const name = desk?.name || "Mr. Vijay Tambe";
+    const designation = desk?.designation || "Principal";
+    const organization = desk?.organization || "Nahsik Gramin Shikshan Prasarak Mandal";
+    const message = desk?.message;
 
     return (
         <>
@@ -37,18 +44,18 @@ const PrincipalDesk = () => {
                                 className="text-center"
                             >
                                 <img
-                                    src="/posters/principal.jpg"
+                                    src={photo}
                                     alt="Principal"
                                     className="w-full max-h-[450px] object-cover rounded-xl shadow-md"
                                 />
 
                                 <div className="mt-6">
                                     <h4 className="text-xl font-semibold text-[#0b2c4d]">
-                                        Mr. Vijay Tambe
+                                        {name}
                                     </h4>
-                                    <p className="text-gray-600 mt-2">Principal</p>
+                                    <p className="text-gray-600 mt-2">{designation}</p>
                                     <p className="text-gray-500 text-sm mt-1">
-                                        Nahsik Gramin Shikshan Prasarak Mandal
+                                        {organization}
                                     </p>
                                 </div>
                             </motion.div>
@@ -63,21 +70,27 @@ const PrincipalDesk = () => {
                                     From The Principal's Desk
                                 </h2>
 
-                                <p className="text-gray-600 leading-8 text-justify mb-4">
-                                    I firmly believe that technical education has great potential to change the quality of people.
-                                </p>
+                                {message ? (
+                                    <div className="text-gray-600 leading-8 text-justify space-y-4" dangerouslySetInnerHTML={{ __html: message }} />
+                                ) : (
+                                    <>
+                                        <p className="text-gray-600 leading-8 text-justify mb-4">
+                                            I firmly believe that technical education has great potential to change the quality of people.
+                                        </p>
 
-                                <p className="text-gray-600 leading-8 text-justify mb-4">
-                                    With the emergence of a vast domestic market and relatively low-cost workers with advanced technical skills and knowledge, India is on the verge of becoming a superpower.
-                                </p>
+                                        <p className="text-gray-600 leading-8 text-justify mb-4">
+                                            With the emergence of a vast domestic market and relatively low-cost workers with advanced technical skills and knowledge, India is on the verge of becoming a superpower.
+                                        </p>
 
-                                <p className="text-gray-600 leading-8 text-justify mb-4">
-                                    Globalisation led by rapid and breathtaking advances in information and communication technologies has resulted in the creation of a knowledge economy — an economy that creates, disseminates, and uses knowledge to enhance growth and development.
-                                </p>
+                                        <p className="text-gray-600 leading-8 text-justify mb-4">
+                                            Globalisation led by rapid and breathtaking advances in information and communication technologies has resulted in the creation of a knowledge economy — an economy that creates, disseminates, and uses knowledge to enhance growth and development.
+                                        </p>
 
-                                <p className="text-gray-600 leading-8 text-justify">
-                                    I therefore strongly advise eligible students to pursue technical education as their careers. Recognizing the trends, relevance, and opportunities, the management of Brahma Valley College of Technical Education, Nashik has established this institute with an objective to provide quality education. I welcome you to the Brahma Valley College of Technical Education campus. Brahma, the God of creation, who created this world! During our endeavour we take every effort to transform our students, with all necessary knowledge and skills, into competent technocrats for the competitive world of tomorrow. Staying at Brahma Valley College of Technical Education is a uniquely rewarding experience. We always place students above everything.
-                                </p>
+                                        <p className="text-gray-600 leading-8 text-justify">
+                                            I therefore strongly advise eligible students to pursue technical education as their careers. Recognizing the trends, relevance, and opportunities, the management of Brahma Valley College of Technical Education, Nashik has established this institute with an objective to provide quality education. I welcome you to the Brahma Valley College of Technical Education campus. Brahma, the God of creation, who created this world! During our endeavour we take every effort to transform our students, with all necessary knowledge and skills, into competent technocrats for the competitive world of tomorrow. Staying at Brahma Valley College of Technical Education is a uniquely rewarding experience. We always place students above everything.
+                                        </p>
+                                    </>
+                                )}
                             </motion.div>
 
                         </div>

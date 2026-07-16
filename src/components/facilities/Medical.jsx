@@ -2,10 +2,15 @@ import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import HeroSection from "../common/components/HeroSection";
 import { medicalHero } from "../common/data/heroData";
+import { usePage } from '../../hooks/usePublicData';
 
 const Medical = () => {
     const sectionRef = useRef(null);
     const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
+    const { data: page } = usePage('medical');
+    const published = page?.status === 'PUBLISHED' ? page.sections : null;
+    const html = published?.find((s) => s.type === 'richtext')?.data?.html;
+    const imageUrl = published?.find((s) => s.type === 'image')?.data?.url || "/posters/medical.jpg";
 
     return (
         <div className="bg-gray-50 min-h-screen">
@@ -36,7 +41,7 @@ const Medical = () => {
                             className="rounded-xl overflow-hidden shadow-lg"
                         >
                             <img
-                                src="/posters/medical.jpg"
+                                src={imageUrl}
                                 alt="Cafeteria"
                                 className="w-full h-auto object-cover transform hover:scale-105 transition-transform duration-500"
                             />
@@ -46,11 +51,15 @@ const Medical = () => {
                             initial={{ opacity: 0, x: 30 }}
                             animate={isInView ? { opacity: 1, x: 0 } : {}}
                             transition={{ duration: 0.6, delay: 0.4 }}
-                            className="text-gray-700 leading-relaxed text-lg"
+                            className="text-gray-700 leading-relaxed text-lg [&_p]:mb-4"
                         >
-                            <p>
-                                Well-equipped medical facility with a trained nurse to provide immediate care and first aid. Regular health check-ups, a clean and hygienic environment, and essential medicines ensure students’ safety and well-being.
-                            </p>
+                            {html ? (
+                                <div dangerouslySetInnerHTML={{ __html: html }} />
+                            ) : (
+                                <p>
+                                    Well-equipped medical facility with a trained nurse to provide immediate care and first aid. Regular health check-ups, a clean and hygienic environment, and essential medicines ensure students’ safety and well-being.
+                                </p>
+                            )}
                         </motion.div>
                     </div>
                 </motion.div>

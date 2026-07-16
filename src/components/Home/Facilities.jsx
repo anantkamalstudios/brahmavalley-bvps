@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { useSettings } from "../../hooks/usePublicData";
 
-const facilities = [
+const defaultFacilities = [
   {
     title: "Hostels",
     description:
@@ -37,6 +38,11 @@ const cardVariants = {
 };
 
 const Facilities = () => {
+  const { data: settings } = useSettings();
+  const block = settings?.home?.facilities;
+  const heading = block?.heading || "Our World-Class Facilities";
+  const facilities = block?.items?.length ? block.items : defaultFacilities;
+
   return (
     <section className="py-16 bg-gradient-to-r from-gray-900 via-gray-800 to-gray-900 text-white">
       <div className="max-w-7xl mx-auto px-6">
@@ -44,7 +50,7 @@ const Facilities = () => {
         {/* Section Title */}
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold">
-            Our World-Class Facilities
+            {heading}
           </h2>
         </div>
 

@@ -2,11 +2,15 @@ import React from 'react';
 import HeroSection from '../common/components/HeroSection';
 import ImageGallery from '../common/components/ImageGallery';
 import { ashadhiEkadashiHero } from '../common/data/heroData';
+import { useEvent } from '../../hooks/usePublicData';
+
+const defaultImages = [
+    '/clebrations/ashadhi-ekadashi/a1.jpeg',
+];
 
 const AshadhiEkadashi = () => {
-    const images = [
-        '/clebrations/ashadhi-ekadashi/a1.jpeg',
-    ];
+    const { data: event } = useEvent('ashadhi-ekadashi');
+    const images = event?.images?.length ? event.images.map((im) => im.url) : defaultImages;
 
     return (
         <div className="bg-gray-50 min-h-screen pb-20">

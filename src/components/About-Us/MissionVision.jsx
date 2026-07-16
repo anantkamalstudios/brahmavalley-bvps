@@ -3,10 +3,17 @@ import { motion, useInView } from "framer-motion";
 import HeroSection from "../common/components/HeroSection";
 import { missionHero } from "../common/data/heroData";
 import { Lightbulb, Eye, Flag } from "lucide-react";
+import { usePage } from "../../hooks/usePublicData";
 
 const MissionVision = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, margin: "-80px" });
+  const { data: page } = usePage('vision-mission');
+  const sections = page?.sections;
+  const introHtml = sections?.find((s) => s.data?.heading === 'Our Core Principles')?.data?.html;
+  const beliefHtml = sections?.find((s) => s.data?.heading === 'Our Belief')?.data?.html;
+  const visionHtml = sections?.find((s) => s.data?.heading === 'Our Vision')?.data?.html;
+  const missionHtml = sections?.find((s) => s.data?.heading === 'Our Mission')?.data?.html;
 
   return (
     <>
@@ -27,9 +34,13 @@ const MissionVision = () => {
             <h2 className="text-4xl font-bold text-gray-800 mb-4">
               Our Core Principles
             </h2>
-            <p className="text-gray-500 text-lg">
-              Shaping future technocrats through values, knowledge, and innovation.
-            </p>
+            {introHtml ? (
+              <div className="text-gray-500 text-lg" dangerouslySetInnerHTML={{ __html: introHtml }} />
+            ) : (
+              <p className="text-gray-500 text-lg">
+                Shaping future technocrats through values, knowledge, and innovation.
+              </p>
+            )}
           </motion.div>
 
           <div className="space-y-10">
@@ -45,9 +56,13 @@ const MissionVision = () => {
               <h3 className="text-xl font-semibold text-gray-800 mb-3">
                 Our Belief
               </h3>
-              <p className="text-gray-600 italic">
-                "There is nothing as pure as knowledge"
-              </p>
+              {beliefHtml ? (
+                <div className="text-gray-600 italic" dangerouslySetInnerHTML={{ __html: beliefHtml }} />
+              ) : (
+                <p className="text-gray-600 italic">
+                  "There is nothing as pure as knowledge"
+                </p>
+              )}
             </motion.div>
 
             {/* VISION CARD */}
@@ -61,9 +76,13 @@ const MissionVision = () => {
               <h3 className="text-xl font-semibold text-gray-800 mb-4">
                 Our Vision
               </h3>
-              <p className="text-gray-600 leading-8 max-w-4xl mx-auto">
-                An Institute striving for excellence in providing transformative Education and enhancing multidisciplinary skills for developing Intellectual, Innovative and Quality Technician / Engineer / Entrepreneur which will benefit the Society and the Industrial challenges.
-              </p>
+              {visionHtml ? (
+                <div className="text-gray-600 leading-8 max-w-4xl mx-auto" dangerouslySetInnerHTML={{ __html: visionHtml }} />
+              ) : (
+                <p className="text-gray-600 leading-8 max-w-4xl mx-auto">
+                  An Institute striving for excellence in providing transformative Education and enhancing multidisciplinary skills for developing Intellectual, Innovative and Quality Technician / Engineer / Entrepreneur which will benefit the Society and the Industrial challenges.
+                </p>
+              )}
             </motion.div>
 
             {/* MISSION CARD */}
@@ -80,23 +99,27 @@ const MissionVision = () => {
                 </h3>
               </div>
 
-              <ul className="text-gray-600 leading-8 space-y-3 list-disc list-inside">
-                <li>
-                  To be a Technical Educational Institute in transforming aspiring Technicians/ Engineers through rigorous coursework and Technical skills, by providing understanding of the needs of Society and Industry.
-                </li>
-                <li>
-                  To benchmark with the best global standards of Quality Education.
-                </li>
-                <li>
-                  To enhance the commitment of faculty staff and Students by inculcating the spirit of inquisitiveness, teamwork, innovation and professionalism.
-                </li>
-                <li>
-                  Establish a centre of excellence to enhance Academia-Industry partnership work on collaborative projects and encourage students to develop micro projects and patents.
-                </li>
-                <li>
-                  To develop globally competent students by enhancing indigenous technologies and inculcating entrepreneurship quality in them.
-                </li>
-              </ul>
+              {missionHtml ? (
+                <div className="text-gray-600 leading-8 space-y-3 [&_ul]:list-disc [&_ul]:list-inside" dangerouslySetInnerHTML={{ __html: missionHtml }} />
+              ) : (
+                <ul className="text-gray-600 leading-8 space-y-3 list-disc list-inside">
+                  <li>
+                    To be a Technical Educational Institute in transforming aspiring Technicians/ Engineers through rigorous coursework and Technical skills, by providing understanding of the needs of Society and Industry.
+                  </li>
+                  <li>
+                    To benchmark with the best global standards of Quality Education.
+                  </li>
+                  <li>
+                    To enhance the commitment of faculty staff and Students by inculcating the spirit of inquisitiveness, teamwork, innovation and professionalism.
+                  </li>
+                  <li>
+                    Establish a centre of excellence to enhance Academia-Industry partnership work on collaborative projects and encourage students to develop micro projects and patents.
+                  </li>
+                  <li>
+                    To develop globally competent students by enhancing indigenous technologies and inculcating entrepreneurship quality in them.
+                  </li>
+                </ul>
+              )}
             </motion.div>
 
           </div>

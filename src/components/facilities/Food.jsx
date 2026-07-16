@@ -2,10 +2,16 @@ import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import HeroSection from "../common/components/HeroSection";
 import { foodHero } from "../common/data/heroData";
+import { usePage } from '../../hooks/usePublicData';
 
 const Food = () => {
     const sectionRef = useRef(null);
     const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
+    const { data: page } = usePage('food');
+    const published = page?.status === 'PUBLISHED' ? page.sections : null;
+    const html = published?.find((s) => s.type === 'richtext')?.data?.html;
+    const images = published?.filter((s) => s.type === 'image').map((s) => s.data.url) || [];
+    const [img1, img2] = images.length ? images : ["/posters/food1.jpg", "/posters/food2.jpg"];
 
     return (
         <div className="bg-gray-50 min-h-screen">
@@ -29,14 +35,20 @@ const Food = () => {
                     </motion.h2>
 
                     {/* Full-width paragraph */}
-                    <motion.p
+                    <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={isInView ? { opacity: 1, y: 0 } : {}}
                         transition={{ duration: 0.6, delay: 0.3 }}
-                        className="text-gray-700 leading-relaxed text-justify mb-8"
+                        className="text-gray-700 leading-relaxed text-justify mb-8 [&_p]:mb-4"
                     >
-                        Our school provides nutritious and hygienic meals to support the health and growth of students. The cafeteria offers a variety of healthy options prepared under strict cleanliness standards. Fresh drinking water is available throughout the day. We ensure a safe and comfortable dining environment for all students.
-                    </motion.p>
+                        {html ? (
+                            <div dangerouslySetInnerHTML={{ __html: html }} />
+                        ) : (
+                            <p>
+                                Our school provides nutritious and hygienic meals to support the health and growth of students. The cafeteria offers a variety of healthy options prepared under strict cleanliness standards. Fresh drinking water is available throughout the day. We ensure a safe and comfortable dining environment for all students.
+                            </p>
+                        )}
+                    </motion.div>
 
                     {/* Two images side by side */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -47,7 +59,7 @@ const Food = () => {
                             className="rounded-xl overflow-hidden"
                         >
                             <img
-                                src="/posters/food1.jpg"
+                                src={img1}
                                 alt="Food Facility 1"
                                 className="w-full h-full object-cover"
                             />
@@ -60,7 +72,7 @@ const Food = () => {
                             className="rounded-xl overflow-hidden"
                         >
                             <img
-                                src="/posters/food2.jpg"
+                                src={img2}
                                 alt="Food Facility 2"
                                 className="w-full h-full object-cover"
                             />

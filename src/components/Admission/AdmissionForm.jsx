@@ -1,8 +1,65 @@
 import React, { useState } from 'react';
+import { toast } from 'sonner';
 import HeroSection from '../common/components/HeroSection';
 import { admissionFormHero } from '../common/data/heroData';
+import { useSettings } from '../../hooks/usePublicData';
+import { api, errMessage } from '../../lib/api';
+
+const DEFAULT_OPTIONS = {
+    admissionType: [
+        { value: 'DFY', label: 'Direct 1st Year' },
+        { value: 'DSY', label: 'Direct 2nd Year' },
+        { value: 'DTY', label: 'Direct 3rd Year' },
+    ],
+    admissionBaseMode: [
+        { value: 'After 10th', label: 'After 10th' },
+        { value: '12th', label: '12th' },
+        { value: 'MCVC', label: 'MCVC' },
+        { value: 'ITI', label: 'ITI' },
+        { value: 'COE', label: 'COE' },
+    ],
+    courseCode: [
+        { value: 'CM', label: 'Computer Technology' },
+        { value: 'IF', label: 'Information Technology' },
+        { value: 'EE', label: 'Electrical Engineering' },
+        { value: 'EJ', label: 'Electronics & Telecommunication' },
+        { value: 'ME', label: 'Mechanical Engineering' },
+        { value: 'CE', label: 'Civil Engineering' },
+    ],
+    gender: [
+        { value: 'Male', label: 'Male' },
+        { value: 'Female', label: 'Female' },
+        { value: 'Other', label: 'Other' },
+    ],
+    religion: [
+        { value: 'Hindu', label: 'Hindu' }, { value: 'Muslim', label: 'Muslim' },
+        { value: 'Buddhist', label: 'Buddhist' }, { value: 'Christian', label: 'Christian' },
+        { value: 'Sikh', label: 'Sikh' }, { value: 'Jain', label: 'Jain' }, { value: 'Parsi', label: 'Parsi' },
+    ],
+    category: [
+        { value: 'OPEN', label: 'OPEN' }, { value: 'SC', label: 'SC' }, { value: 'ST', label: 'ST' },
+        { value: 'VJ', label: 'VJ' }, { value: 'DT', label: 'DT' }, { value: 'NT-A', label: 'NT-A' },
+        { value: 'NT-B', label: 'NT-B' }, { value: 'NT-C', label: 'NT-C' }, { value: 'NT-D', label: 'NT-D' },
+        { value: 'OBC', label: 'OBC' }, { value: 'SBC', label: 'SBC' },
+    ],
+};
+const DEFAULT_DEFAULTS = { nationality: 'Indian', district: 'Nashik', state: 'Maharashtra', country: 'India' };
 
 const AdmissionForm = () => {
+    const { data: settings } = useSettings();
+    const cfg = settings?.admissionForm;
+    const options = {
+        admissionType: cfg?.admissionType?.length ? cfg.admissionType : DEFAULT_OPTIONS.admissionType,
+        admissionBaseMode: cfg?.admissionBaseMode?.length ? cfg.admissionBaseMode : DEFAULT_OPTIONS.admissionBaseMode,
+        courseCode: cfg?.courseCode?.length ? cfg.courseCode : DEFAULT_OPTIONS.courseCode,
+        gender: cfg?.gender?.length ? cfg.gender : DEFAULT_OPTIONS.gender,
+        religion: cfg?.religion?.length ? cfg.religion : DEFAULT_OPTIONS.religion,
+        category: cfg?.category?.length ? cfg.category : DEFAULT_OPTIONS.category,
+    };
+    const defaults = cfg?.defaults || DEFAULT_DEFAULTS;
+    const heading = cfg?.heading || 'Student Admission Form';
+    const footerNote = cfg?.footerNote || '';
+
     const [formData, setFormData] = useState({
         sat: '',
         sabm: '',
@@ -14,19 +71,20 @@ const AdmissionForm = () => {
         sdob: '',
         spob: '',
         slsc: '',
-        sn: 'Indian',
+        sn: defaults.nationality || 'Indian',
         sr: '',
         sc: '',
         ssc: '',
         sfname: '',
         sfcno: '',
         stasa: '',
-        stad: 'Nashik',
-        stas: 'Maharashtra',
-        stac: 'India',
+        stad: defaults.district || 'Nashik',
+        stas: defaults.state || 'Maharashtra',
+        stac: defaults.country || 'India',
     });
 
     const [errors, setErrors] = useState({});
+    const [submitting, setSubmitting] = useState(false);
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -47,7 +105,7 @@ const AdmissionForm = () => {
         return newErrors;
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         const validationErrors = validate();
         if (Object.keys(validationErrors).length > 0) {
@@ -55,21 +113,41 @@ const AdmissionForm = () => {
             return;
         }
 
-        const form = document.createElement('form');
-        form.method = 'post';
-        form.action = 'https://juniorcollege.brahmavalley.edu.in/student-admission-submit';
-        form.enctype = 'multipart/form-data';
-
-        Object.entries(formData).forEach(([key, value]) => {
-            const input = document.createElement('input');
-            input.type = 'hidden';
-            input.name = key;
-            input.value = value;
-            form.appendChild(input);
-        });
-
-        document.body.appendChild(form);
-        form.submit();
+        setSubmitting(true);
+        try {
+            await api.post('/public/admissions', {
+                admissionType: formData.sat,
+                admissionBaseMode: formData.sabm,
+                courseCode: formData.sccs,
+                gender: formData.sgnd,
+                studentName: formData.sname,
+                studentContact: formData.scno,
+                email: formData.email,
+                dob: formData.sdob,
+                placeOfBirth: formData.spob,
+                latestSchool: formData.slsc,
+                nationality: formData.sn,
+                religion: formData.sr,
+                category: formData.sc,
+                subCaste: formData.ssc,
+                fatherName: formData.sfname,
+                fatherContact: formData.sfcno,
+                streetAddress: formData.stasa,
+                district: formData.stad,
+                state: formData.stas,
+                country: formData.stac,
+            });
+            toast.success('Your application has been submitted successfully.');
+            setFormData((prev) => ({
+                ...prev,
+                sat: '', sabm: '', sccs: '', sgnd: '', sname: '', scno: '', email: '',
+                sdob: '', spob: '', slsc: '', sr: '', sc: '', ssc: '', sfname: '', sfcno: '', stasa: '',
+            }));
+        } catch (err) {
+            toast.error(errMessage(err, 'Something went wrong. Please try again.'));
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     const inputClass = (field) =>
@@ -107,7 +185,7 @@ const AdmissionForm = () => {
             <section className="bg-white py-10 px-4">
                 <div className="max-w-4xl mx-auto">
 
-                    <h3 className="text-xl font-bold text-center text-gray-900 mb-8">Student Admission Form</h3>
+                    <h3 className="text-xl font-bold text-center text-gray-900 mb-8">{heading}</h3>
 
                     <form onSubmit={handleSubmit} noValidate>
 
@@ -120,9 +198,9 @@ const AdmissionForm = () => {
                                     <SelectWrapper>
                                         <select name="sat" value={formData.sat} onChange={handleChange} className={selectClass('sat')}>
                                             <option value="">Select</option>
-                                            <option value="DFY">Direct 1st Year</option>
-                                            <option value="DSY">Direct 2nd Year</option>
-                                            <option value="DTY">Direct 3rd Year</option>
+                                            {options.admissionType.map((o) => (
+                                                <option key={o.value} value={o.value}>{o.label}</option>
+                                            ))}
                                         </select>
                                     </SelectWrapper>
                                 </Field>
@@ -131,11 +209,9 @@ const AdmissionForm = () => {
                                     <SelectWrapper>
                                         <select name="sabm" value={formData.sabm} onChange={handleChange} className={selectClass('sabm')}>
                                             <option value="">Select</option>
-                                            <option>After 10th</option>
-                                            <option>12th</option>
-                                            <option>MCVC</option>
-                                            <option>ITI</option>
-                                            <option>COE</option>
+                                            {options.admissionBaseMode.map((o) => (
+                                                <option key={o.value} value={o.value}>{o.label}</option>
+                                            ))}
                                         </select>
                                     </SelectWrapper>
                                 </Field>
@@ -144,12 +220,9 @@ const AdmissionForm = () => {
                                     <SelectWrapper>
                                         <select name="sccs" value={formData.sccs} onChange={handleChange} className={selectClass('sccs')}>
                                             <option value="">Select</option>
-                                            <option value="CM">Computer Technology</option>
-                                            <option value="IF">Information Technology</option>
-                                            <option value="EE">Electrical Engineering</option>
-                                            <option value="EJ">Electronics &amp; Telecommunication</option>
-                                            <option value="ME">Mechanical Engineering</option>
-                                            <option value="CE">Civil Engineering</option>
+                                            {options.courseCode.map((o) => (
+                                                <option key={o.value} value={o.value}>{o.label}</option>
+                                            ))}
                                         </select>
                                     </SelectWrapper>
                                 </Field>
@@ -158,9 +231,9 @@ const AdmissionForm = () => {
                                     <SelectWrapper>
                                         <select name="sgnd" value={formData.sgnd} onChange={handleChange} className={selectClass('sgnd')}>
                                             <option value="">Select</option>
-                                            <option>Male</option>
-                                            <option>Female</option>
-                                            <option>Other</option>
+                                            {options.gender.map((o) => (
+                                                <option key={o.value} value={o.value}>{o.label}</option>
+                                            ))}
                                         </select>
                                     </SelectWrapper>
                                 </Field>
@@ -212,13 +285,9 @@ const AdmissionForm = () => {
                                     <SelectWrapper>
                                         <select name="sr" value={formData.sr} onChange={handleChange} className={selectClass('sr')}>
                                             <option value="">Select</option>
-                                            <option>Hindu</option>
-                                            <option>Muslim</option>
-                                            <option>Buddhist</option>
-                                            <option>Christian</option>
-                                            <option>Sikh</option>
-                                            <option>Jain</option>
-                                            <option>Parsi</option>
+                                            {options.religion.map((o) => (
+                                                <option key={o.value} value={o.value}>{o.label}</option>
+                                            ))}
                                         </select>
                                     </SelectWrapper>
                                 </Field>
@@ -227,8 +296,8 @@ const AdmissionForm = () => {
                                     <SelectWrapper>
                                         <select name="sc" value={formData.sc} onChange={handleChange} className={selectClass('sc')}>
                                             <option value="">Select</option>
-                                            {['OPEN','SC','ST','VJ','DT','NT-A','NT-B','NT-C','NT-D','OBC','SBC'].map(c => (
-                                                <option key={c}>{c}</option>
+                                            {options.category.map((o) => (
+                                                <option key={o.value} value={o.value}>{o.label}</option>
                                             ))}
                                         </select>
                                     </SelectWrapper>
@@ -282,16 +351,19 @@ const AdmissionForm = () => {
                             </div>
                         </div>
 
+                        {footerNote && <p className="text-xs text-gray-500 text-center mb-4">{footerNote}</p>}
+
                         {/* ── Submit ── */}
                         <div className="flex justify-center mt-8">
                             <button
                                 type="submit"
-                                className="px-10 py-2.5 text-sm font-semibold text-white rounded transition-colors duration-200"
+                                disabled={submitting}
+                                className="px-10 py-2.5 text-sm font-semibold text-white rounded transition-colors duration-200 disabled:opacity-60"
                                 style={{ backgroundColor: '#1a3a5c' }}
                                 onMouseEnter={e => e.currentTarget.style.backgroundColor = '#15304e'}
                                 onMouseLeave={e => e.currentTarget.style.backgroundColor = '#1a3a5c'}
                             >
-                                Send Enquiry
+                                {submitting ? 'Sending…' : 'Send Enquiry'}
                             </button>
                         </div>
 

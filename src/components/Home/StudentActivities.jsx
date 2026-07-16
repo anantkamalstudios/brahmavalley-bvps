@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
+import { useSettings } from "../../hooks/usePublicData";
 
-const activityImages = [
+const defaultActivityImages = [
     { src: "/activities/ganpati1.jpeg", alt: "Ganesh idol making activity" },
     { src: "/activities/ganpati2.jpeg", alt: "Ganesh idol making activity" },
     { src: "/activities/kandil1.jpeg", alt: "Aakash kandil making" },
@@ -14,6 +15,12 @@ const activityImages = [
 
 const StudentActivities = () => {
     const navigate = useNavigate();
+    const { data: settings } = useSettings();
+    const block = settings?.home?.activities;
+    const heading = block?.heading || "Student Activities";
+    const activityImages = block?.images?.length
+        ? block.images.map((src) => ({ src, alt: heading }))
+        : defaultActivityImages;
 
     return (
         <section className="py-16 bg-[#f5f7fa]">
@@ -21,7 +28,7 @@ const StudentActivities = () => {
 
                 {/* Heading */}
                 <div className="text-center mb-10">
-                    <h2 className="text-3xl font-bold text-[#0d1b2a]">Student Activities</h2>
+                    <h2 className="text-3xl font-bold text-[#0d1b2a]">{heading}</h2>
                     <div className="w-16 h-[3px] bg-[#0d1b2a] mx-auto mt-3 rounded"></div>
                 </div>
 
@@ -33,9 +40,9 @@ const StudentActivities = () => {
                     viewport={{ once: true }}
                     className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-5 mb-10"
                 >
-                    {activityImages.map((img) => (
+                    {activityImages.map((img, i) => (
                         <div
-                            key={img.src}
+                            key={img.src + i}
                             className="bg-white rounded-2xl shadow-sm overflow-hidden border border-gray-100"
                         >
                             <img

@@ -1,21 +1,30 @@
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
+import HeroSection from '../common/components/HeroSection';
+import { requiredDocumentsHero } from '../common/data/heroData';
+import { usePage } from '../../hooks/usePublicData';
 
 const RequiredDocuments = () => {
     const ref = useRef(null);
     const isInView = useInView(ref, { once: true, margin: "-60px" });
+    const { data: page } = usePage('required-documents');
+    const table = page?.status === 'PUBLISHED'
+        ? page.sections?.find((s) => s.type === 'table')?.data
+        : null;
 
-    const documents = [
+    const defaultDocuments = [
         "Updated Aadhar Card of Child and Parents.",
         "Birth Certificate.",
         "2 Photo Graph of Child & Parents.",
         "A birth certificate is typically required to verify the child's age and eligibility for admission.",
     ];
+    const heading = table?.heading || "Required Documents For First Standard";
+    const rows = table?.rows || defaultDocuments.map((d, i) => [String(i + 1), d]);
+    const columns = table?.columns || ['NO', 'LIST OF DOCUMENT'];
 
     return (
         <div className="min-h-screen bg-white">
-            {/* Top dark brown/charcoal bar */}
-            <div style={{ backgroundColor: '#4a4542', height: '56px' }} />
+            <HeroSection {...requiredDocumentsHero} />
 
             {/* Content */}
             <motion.section
@@ -34,7 +43,7 @@ const RequiredDocuments = () => {
                         className="text-3xl font-semibold text-center mb-10"
                         style={{ color: '#2563eb' }}
                     >
-                        Required Documents For First Standard
+                        {heading}
                     </motion.h2>
 
                     {/* Table */}
@@ -48,15 +57,15 @@ const RequiredDocuments = () => {
                             <thead style={{ backgroundColor: '#3a3f4b' }} className="text-white">
                                 <tr>
                                     <th className="px-6 py-3 text-left font-semibold text-xs uppercase tracking-wider w-24 border-r border-gray-600">
-                                        NO
+                                        {columns[0]}
                                     </th>
                                     <th className="px-6 py-3 text-left font-semibold text-xs uppercase tracking-wider">
-                                        LIST OF DOCUMENT
+                                        {columns[1]}
                                     </th>
                                 </tr>
                             </thead>
                             <tbody>
-                                {documents.map((doc, index) => (
+                                {rows.map((row, index) => (
                                     <motion.tr
                                         key={index}
                                         initial={{ opacity: 0, x: -10 }}
@@ -65,10 +74,10 @@ const RequiredDocuments = () => {
                                         className="border-t border-gray-200 bg-white hover:bg-gray-50 transition-colors duration-150"
                                     >
                                         <td className="px-6 py-3 text-sm text-gray-700 border-r border-gray-200 w-24 align-top">
-                                            {index + 1}.
+                                            {row[0]}.
                                         </td>
                                         <td className="px-6 py-3 text-sm text-gray-700">
-                                            {doc}
+                                            {row[1]}
                                         </td>
                                     </motion.tr>
                                 ))}

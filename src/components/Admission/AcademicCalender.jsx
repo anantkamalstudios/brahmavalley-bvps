@@ -2,10 +2,15 @@ import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import HeroSection from '../common/components/HeroSection';
 import { academicCalendarHero } from '../common/data/heroData';
+import { usePage } from '../../hooks/usePublicData';
 
 const AcademicCalender = () => {
     const ref = useRef(null);
     const isInView = useInView(ref, { once: true, margin: "-60px" });
+    const { data: page } = usePage('academic-calendar');
+    const table = page?.status === 'PUBLISHED'
+        ? page.sections?.find((s) => s.type === 'table')?.data
+        : null;
 
     return (
         <div className="min-h-screen bg-white">
@@ -26,6 +31,26 @@ const AcademicCalender = () => {
                         className="overflow-hidden border border-gray-300 rounded-lg shadow-lg"
                     >
                         <div className="overflow-x-auto">
+                            {table ? (
+                                <table className="w-full border-collapse">
+                                    <thead style={{ backgroundColor: '#333b46' }} className="text-white">
+                                        <tr>
+                                            {table.columns.map((col, i) => (
+                                                <th key={i} className="px-4 py-4 text-center font-bold text-sm uppercase tracking-wider border-r border-gray-600 last:border-r-0">{col}</th>
+                                            ))}
+                                        </tr>
+                                    </thead>
+                                    <tbody className="text-gray-800">
+                                        {table.rows.map((row, ri) => (
+                                            <tr key={ri} className="border-t border-gray-300">
+                                                {row.map((cell, ci) => (
+                                                    <td key={ci} className="px-4 py-4 text-center border-r border-gray-300 last:border-r-0 whitespace-nowrap">{cell}</td>
+                                                ))}
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            ) : (
                             <table className="w-full border-collapse">
                                 <thead style={{ backgroundColor: '#333b46' }} className="text-white">
                                     <tr>
@@ -89,6 +114,7 @@ const AcademicCalender = () => {
                                     </tr>
                                 </tbody>
                             </table>
+                            )}
                         </div>
                     </motion.div>
                 </div>

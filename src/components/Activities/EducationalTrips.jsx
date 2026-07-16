@@ -2,9 +2,11 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import HeroSection from '../common/components/HeroSection';
 import { educationalTripsHero } from '../common/data/heroData';
+import { useEvent } from '../../hooks/usePublicData';
 
 const EducationalTrips = () => {
-    const images = [
+    const { data: event } = useEvent('educational-trips');
+    const defaultImages = [
         '/activities/education/e1.jpeg',
         '/activities/education/e2.jpeg',
         '/activities/education/e3.jpg',
@@ -26,6 +28,7 @@ const EducationalTrips = () => {
         '/activities/education/e19.jpg',
         '/activities/education/e20.jpg'
     ];
+    const images = event?.images?.length ? event.images.map((im) => im.url) : defaultImages;
 
     return (
         <div className="bg-gray-50 min-h-screen pb-20">

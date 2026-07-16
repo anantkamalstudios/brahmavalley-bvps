@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import "./App.css";
 import Header from "./components/Header/Header";
 import Footer from "./components/Footer/Footer";
@@ -47,8 +48,11 @@ import IndependenceDay from "./components/Celebrations/IndependenceDay";
 import AcademicAchievement from "./components/achievement/AcademicAchievement";
 import SportsAchievement from "./components/achievement/SportsAchievement";
 
+// Admin panel lives at /admin and is lazy-loaded so its bundle never ships to
+// public visitors. It renders its own layout (no public Header/Footer).
+const AdminApp = lazy(() => import("./admin/AdminApp"));
 
-function App() {
+function PublicSite() {
   return (
     <div className="flex flex-col min-h-screen overflow-x-hidden">
       <Header />
@@ -103,7 +107,23 @@ function App() {
       </main>
       <Footer />
     </div>
-  )
+  );
+}
+
+function App() {
+  return (
+    <Routes>
+      <Route
+        path="/admin/*"
+        element={
+          <Suspense fallback={<div className="min-h-screen flex items-center justify-center text-gray-400">Loading admin…</div>}>
+            <AdminApp />
+          </Suspense>
+        }
+      />
+      <Route path="/*" element={<PublicSite />} />
+    </Routes>
+  );
 }
 
 export default App

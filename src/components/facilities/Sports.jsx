@@ -2,10 +2,16 @@ import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import HeroSection from "../common/components/HeroSection";
 import { sportsHero } from "../common/data/heroData";
+import { usePage } from '../../hooks/usePublicData';
 
 const Sports = () => {
     const sectionRef = useRef(null);
     const isInView = useInView(sectionRef, { once: true, margin: "-100px" });
+    const { data: page } = usePage('sports');
+    const published = page?.status === 'PUBLISHED' ? page.sections : null;
+    const html = published?.find((s) => s.type === 'richtext')?.data?.html;
+    const images = published?.filter((s) => s.type === 'image').map((s) => s.data.url) || [];
+    const [img1, img2] = images.length ? images : ["/posters/sports1.jpg", "/posters/sports2.jpg"];
 
     return (
         <div className="bg-gray-50 min-h-screen">
@@ -29,14 +35,20 @@ const Sports = () => {
                     </motion.h2>
 
                     {/* Full-width paragraph */}
-                    <motion.p
+                    <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={isInView ? { opacity: 1, y: 0 } : {}}
                         transition={{ duration: 0.6, delay: 0.3 }}
-                        className="text-gray-700 leading-relaxed text-justify mb-8"
+                        className="text-gray-700 leading-relaxed text-justify mb-8 [&_p]:mb-4"
                     >
-                        Students are encouraged to participate in various sports events throughout the year. Our campus features a 400-meter running track along with well-developed indoor and outdoor sports facilities. The Annual Sports Week fosters competitive spirit and camaraderie through activities such as Chess, Carrom, Badminton, Cricket, Football, Kho-Kho, Volleyball, Dodgeball, and various athletic events.
-                    </motion.p>
+                        {html ? (
+                            <div dangerouslySetInnerHTML={{ __html: html }} />
+                        ) : (
+                            <p>
+                                Students are encouraged to participate in various sports events throughout the year. Our campus features a 400-meter running track along with well-developed indoor and outdoor sports facilities. The Annual Sports Week fosters competitive spirit and camaraderie through activities such as Chess, Carrom, Badminton, Cricket, Football, Kho-Kho, Volleyball, Dodgeball, and various athletic events.
+                            </p>
+                        )}
+                    </motion.div>
 
                     {/* Two images side by side */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -47,7 +59,7 @@ const Sports = () => {
                             className="rounded-xl overflow-hidden"
                         >
                             <img
-                                src="/posters/sports1.jpg"
+                                src={img1}
                                 alt="Sports Facility 1"
                                 className="w-full h-full object-cover"
                             />
@@ -60,7 +72,7 @@ const Sports = () => {
                             className="rounded-xl overflow-hidden"
                         >
                             <img
-                                src="/posters/sports2.jpg"
+                                src={img2}
                                 alt="Sports Facility 2"
                                 className="w-full h-full object-cover"
                             />

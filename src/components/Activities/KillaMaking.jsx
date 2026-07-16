@@ -2,9 +2,13 @@ import React from 'react';
 import HeroSection from '../common/components/HeroSection';
 import ImageGallery from '../common/components/ImageGallery';
 import { killaMakingHero } from '../common/data/heroData';
+import { useEvent } from '../../hooks/usePublicData';
+
+const defaultImages = ['/activities/killa.jpeg'];
 
 const KillaMaking = () => {
-    const images = ['/activities/killa.jpeg'];
+    const { data: event } = useEvent('killa-making');
+    const images = event?.images?.length ? event.images.map((im) => im.url) : defaultImages;
 
     return (
         <div className="bg-gray-50 min-h-screen pb-20">

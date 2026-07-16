@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { FaChevronDown, FaBars, FaTimes } from "react-icons/fa";
 import { title } from "framer-motion/client";
+import { useSettings } from "../../hooks/usePublicData";
 
 const NestedDropdown = ({ item, onClose }) => {
   const [open, setOpen] = useState(false);
@@ -136,6 +137,10 @@ const Dropdown = ({ title, items }) => {
 };
 
 const Navbar = () => {
+  const { data: settings } = useSettings();
+  const leftLogo = settings?.logos?.leftLogo || "/logo/left-logo.png";
+  const rightLogo = settings?.logos?.rightLogo || "/logo/right-logo.jpg";
+
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSticky, setIsSticky] = useState(false);
   const [navHeight, setNavHeight] = useState(0);
@@ -273,7 +278,7 @@ const Navbar = () => {
           {/* LEFT LOGO */}
           <div className="shrink-0">
             <Link to="/">
-              <img src="/logo/left-logo.png" alt="Logo" className="h-10 md:h-12 xl:h-14" />
+              <img src={leftLogo} alt="Logo" className="h-10 md:h-12 xl:h-14" />
             </Link>
           </div>
 
@@ -310,7 +315,7 @@ const Navbar = () => {
           <div className="flex-1 xl:flex-none flex items-center justify-end gap-2 xl:gap-0">
             <div className="flex-shrink-0 xl:pl-6">
               <Link to="/">
-                <img src="/logo/right-logo.jpg" alt="Right Logo" className="h-10 md:h-14 xl:h-20" />
+                <img src={rightLogo} alt="Right Logo" className="h-10 md:h-14 xl:h-20" />
               </Link>
             </div>
             <div className="xl:hidden flex items-center">
@@ -339,7 +344,7 @@ const Navbar = () => {
           <div className="p-6 flex flex-col h-full overflow-y-auto">
             {/* Mobile header */}
             <div className="flex justify-between items-center mb-8">
-              <img src="/logo/left-logo.png" alt="Logo" className="h-10" />
+              <img src={leftLogo} alt="Logo" className="h-10" />
               <button onClick={closeMobileMenu} className="text-2xl text-gray-700 hover:text-gray-900">
                 <FaTimes />
               </button>

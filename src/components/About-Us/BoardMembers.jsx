@@ -9,48 +9,54 @@ import ashwiniImg from "/board-members/Mrs. Ashwini A Bhosale.jpg";
 import sheetalImg from "/board-members/Mrs. Sheetal Y. Mule.jpg";
 import prabhavatiImg from "/board-members/Mrs.Prabhavati R. Pangavhane.jpg";
 import rohiniImg from "/board-members/Mrs.Rohini A Bhosle.jpg"
+import { useBoard } from '../../hooks/usePublicData';
+
+const defaultMembers = [
+    {
+        name: "Mr. Rajaram D.Pangavhane (Patil)",
+        role: "President",
+        image: rajaramImg,
+    },
+    {
+        name: "Dr.Dhanisha G. Pangavhane (Patil)",
+        role: "Vice President",
+        image: dhanishaImg,
+    },
+    {
+        name: "Mrs. Ashwini A Bhosale",
+        role: "Vice President",
+        image: ashwiniImg,
+    },
+    {
+        name: "Mr. Gaurav R. Pangavhane (Patil)",
+        role: "General Secretary",
+        image: gauravImg,
+    },
+    {
+        name: "Mrs.Prabhavati R. Pangavhane",
+        role: "Joint Secretary",
+        image: prabhavatiImg,
+    },
+    {
+        name: "Mrs.Rohini A Bhosle",
+        role: "Member",
+        image: rohiniImg,
+    },
+    {
+        name: "Mrs. Sheetal Y. Mule",
+        role: "Member",
+        image: sheetalImg,
+    },
+];
 
 const BoardMembers = () => {
     const ref = useRef(null);
     const isInView = useInView(ref, { once: true, margin: "-60px" });
+    const { data: board } = useBoard();
 
-    const members = [
-        {
-            name: "Mr. Rajaram D.Pangavhane (Patil)",
-            role: "President",
-            image: rajaramImg,
-        },
-        {
-            name: "Dr.Dhanisha G. Pangavhane (Patil)",
-            role: "Vice President",
-            image: dhanishaImg,
-        },
-        {
-            name: "Mrs. Ashwini A Bhosale",
-            role: "Vice President",
-            image: ashwiniImg,
-        },
-        {
-            name: "Mr. Gaurav R. Pangavhane (Patil)",
-            role: "General Secretary",
-            image: gauravImg,
-        },
-        {
-            name: "Mrs.Prabhavati R. Pangavhane",
-            role: "Joint Secretary",
-            image: prabhavatiImg,
-        },
-        {
-            name: "Mrs.Rohini A Bhosle",
-            role: "Member",
-            image: rohiniImg,
-        },
-        {
-            name: "Mrs. Sheetal Y. Mule",
-            role: "Member",
-            image: sheetalImg,
-        },
-    ];
+    const members = board?.length
+        ? board.map((m) => ({ name: m.name, role: m.designation, image: m.photoUrl || "/images/person.jpg" }))
+        : defaultMembers;
 
     return (
         <div>

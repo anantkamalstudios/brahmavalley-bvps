@@ -1,4 +1,5 @@
 import React from "react";
+import { useSettings } from "../../hooks/usePublicData";
 
 const cards = [
   {
@@ -40,12 +41,15 @@ const cards = [
 ];
 
 function Banner() {
+  const { data: settings } = useSettings();
+  const bannerImage = settings?.home?.banner?.image || "/banners/b1.jpg";
+
   return (
     <div className="relative w-full">
 
       {/* Banner Image */}
       <img
-        src="/banners/b1.jpg"
+        src={bannerImage}
         alt="Banner"
         className="w-full h-[420px] object-cover"
       />
